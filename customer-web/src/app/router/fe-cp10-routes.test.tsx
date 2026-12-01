@@ -3,11 +3,12 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { environment } from '@/app/config/environment'
 import { AppProviders } from '@/app/providers/AppProviders'
 import { AuthSessionManager } from '@/features/auth/auth-session'
 import { ApiError } from '@/lib/api'
 import { clearAccessCredential } from '@/lib/auth/access-credential'
-import { formatDateOnly, formatMoney } from '@/lib/format/presentation'
+import { formatDateOnly, formatMoney, formatTimestamp } from '@/lib/format/presentation'
 import { createAuthApiMock, createTestAuthManager } from '@/test/auth'
 
 import { createTestRouter } from './router'
@@ -23,13 +24,21 @@ function moneyText(value: number) {
   return formatMoney(value).replace(/\u00a0/g, ' ')
 }
 
-const accountSummaries = [
+function expectVisibleFact(record: HTMLElement, label: string, value: string) {
+  const term = within(record).getByText(label, { selector: 'dt' })
+  const description = term.nextElementSibling
+  expect(description?.tagName).toBe('DD')
+  expect(description?.textContent?.replace(/\u00a0/g, ' ')).toBe(value)
+  expect(description).toBeVisible()
+}
+
+const accountSummaries = ([
   ['ACTIVE', 'LA-ACTIVE', '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001'],
   ['OVERDUE', 'LA-OVERDUE', '10000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000002'],
   ['SETTLED', 'LA-SETTLED', '10000000-0000-4000-8000-000000000003', '20000000-0000-4000-8000-000000000003'],
   ['CLOSED', 'LA-CLOSED', '10000000-0000-4000-8000-000000000004', '20000000-0000-4000-8000-000000000004'],
   ['FUTURE_ACCOUNT_STATE', 'LA-FUTURE', '10000000-0000-4000-8000-000000000005', '20000000-0000-4000-8000-000000000005'],
-].map(([status, accountNumber, loanApplicationId, loanAccountId], index) => ({
+] as const).map(([status, accountNumber, loanApplicationId, loanAccountId], index) => ({
   loanApplicationId,
   loanAccountId,
   accountNumber,
@@ -110,17 +119,17 @@ const detail = {
       dueDate: '2026-10-01',
       principalDue: 5_000_000,
       interestDue: 555_555,
-      feeDue: 0,
-      totalDue: 5_555_555,
+      feeDue: 100_000,
+      totalDue: 5_654_321,
       servicing: {
         principalPaid: 1_111_111,
         interestPaid: 123_456,
-        feePaid: 0,
-        totalPaid: 1_234_567,
+        feePaid: 12_345,
+        totalPaid: 1_246_900,
         principalOutstanding: 3_888_889,
         interestOutstanding: 432_099,
-        feeOutstanding: 0,
-        totalOutstanding: 4_320_988,
+        feeOutstanding: 87_655,
+        totalOutstanding: 4_408_600,
         status: 'FUTURE_INSTALLMENT_STATUS',
         statusEvaluationDate: '2026-09-01',
         lastPaymentValueDate: '2026-08-31',
@@ -274,7 +283,7 @@ describe('FE-CP10 LoanAccount index', () => {
     expect(await screen.findByText('No loans yet')).toBeVisible()
   })
 
-  it('shows all statuses in backend order and navigates cards by loanApplicationId', async () => {
+  it('shows statuses in backend order, displays business references, and navigates cards by loanApplicationId', async () => {
     const user = userEvent.setup()
     const { router } = renderRoute('/loans')
     expect(await screen.findByRole('heading', { name: 'Your loans' })).toHaveFocus()
@@ -284,6 +293,16 @@ describe('FE-CP10 LoanAccount index', () => {
     }
     const accountHeadings = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)
     expect(accountHeadings).toEqual(['LA-ACTIVE', 'LA-OVERDUE', 'LA-SETTLED', 'LA-CLOSED', 'LA-FUTURE'])
+    const cards = screen.getAllByRole('article')
+    for (const [index, account] of accountSummaries.entries()) {
+      const card = within(cards[index]!)
+      expect(card.getAllByText(account.accountNumber)).toEqual([card.getByRole('heading', { name: account.accountNumber })])
+      expectVisibleFact(cards[index]!, 'Application', account.applicationNumber)
+      expectVisibleFact(cards[index]!, 'Activated', formatTimestamp(account.activatedAt))
+      expect(cards[index]).not.toHaveTextContent(account.loanApplicationId)
+      expect(cards[index]).not.toHaveTextContent(account.loanAccountId)
+      expect(card.getByRole('link', { name: 'View loan details' })).toHaveAttribute('href', `/loans/${account.loanApplicationId}`)
+    }
     await user.click(screen.getAllByRole('link', { name: 'View loan details' })[1]!)
     await waitFor(() => expect(router.state.location.pathname).toBe(`/loans/${accountSummaries[1]!.loanApplicationId}`))
   })
@@ -303,7 +322,7 @@ describe('FE-CP10 LoanAccount detail', () => {
   })
 
   it('presents exact backend financials, mask, final dates, and nullable payment state without Customer actions', async () => {
-    renderRoute(`/loans/${applicationId}`)
+    const { state } = renderRoute(`/loans/${applicationId}`)
     expect(await screen.findByRole('heading', { name: detail.accountNumber })).toHaveFocus()
     expect(screen.getAllByText(moneyText(servicingAmounts.totalPaid)).length).toBeGreaterThan(0)
     expect(screen.getAllByText(moneyText(servicingAmounts.totalOutstanding)).length).toBeGreaterThan(0)
@@ -311,19 +330,112 @@ describe('FE-CP10 LoanAccount detail', () => {
     expect(screen.queryByText(/6789|full account/i)).not.toBeInTheDocument()
     expect(screen.getByText(`Due ${formatDateOnly('2020-01-01')}`)).toBeVisible()
     expect(screen.getByText(`${formatDateOnly('2020-01-01')} – ${formatDateOnly('2026-10-01')}`)).toBeVisible()
+    expect(screen.getByText('Current schedule · Version 1')).toBeVisible()
     expect(screen.getAllByText('No payment recorded').length).toBeGreaterThan(0)
     for (const action of [/make payment/i, /record repayment/i, /settle loan/i, /close account/i, /evaluate overdue/i, /reveal account/i, /confirm disbursement/i]) {
       expect(screen.queryByRole('button', { name: action })).not.toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: action })).not.toBeInTheDocument()
     }
+    for (const id of [applicationId, accountId, scheduleId]) expect(screen.queryByText(id)).not.toBeInTheDocument()
+    expect(state.requests).toEqual([`GET ${environment.apiBaseUrl}/loan-applications/${applicationId}/loan-account`])
     expect(screen.getAllByText(moneyText(1_234_567)).length).toBeGreaterThan(0)
     expect(screen.queryAllByText(moneyText(12_000_000 - 1_234_567))).toHaveLength(0)
   })
 
-  it('uses backend installment servicing even when a due date is in the past and fails safely for unknown status', async () => {
+  it('shows backend dates, statuses, and all three totals even when every installment is collapsed', async () => {
     renderRoute(`/loans/${applicationId}`)
-    await screen.findByLabelText('Installment 1 payment status')
-    expect(screen.getByText('Not due')).toBeVisible()
-    expect(screen.getByText('Status unavailable')).toBeVisible()
+    const schedule = await screen.findByRole('region', { name: 'Repayment schedule' })
+    const rows = within(schedule).getAllByRole('article')
+    expect(rows).toHaveLength(2)
+    for (const [index, item] of detail.finalRepaymentSchedule.items.entries()) {
+      const row = rows[index]!
+      expect(row).toHaveAccessibleName(`Installment ${item.installmentNumber}`)
+      expect(within(row).getByRole('heading', { level: 3, name: `Installment ${item.installmentNumber}` })).toBeVisible()
+      expect(within(row).getByText(`Due ${formatDateOnly(item.dueDate)}`)).toBeVisible()
+      const totals = row.querySelector(':scope > dl') as HTMLElement
+      expect(totals).toHaveClass('grid', 'min-w-0', 'sm:grid-cols-3')
+      expectVisibleFact(totals, 'Total due', moneyText(item.totalDue))
+      expectVisibleFact(totals, 'Total paid', moneyText(item.servicing.totalPaid))
+      expectVisibleFact(totals, 'Total outstanding', moneyText(item.servicing.totalOutstanding))
+      expect(row).toHaveClass('[overflow-wrap:anywhere]')
+      expect(row.querySelector('details')).not.toHaveAttribute('open')
+      expect(within(row).getByText('Scheduled terms')).not.toBeVisible()
+    }
+    expect(within(rows[0]!).getByText('Not due')).toBeVisible()
+    const unknown = within(rows[1]!).getByText('Status unavailable')
+    expect(unknown).toBeVisible()
+    expect(unknown.parentElement).toHaveClass('bg-muted')
+    expect(within(schedule).queryByText('Overdue')).not.toBeInTheDocument()
+  })
+
+  it('discloses the exact recorded breakdown for each installment independently', async () => {
+    const user = userEvent.setup()
+    renderRoute(`/loans/${applicationId}`)
+    const first = await screen.findByRole('article', { name: 'Installment 1' })
+    const second = screen.getByRole('article', { name: 'Installment 2' })
+    const firstTrigger = within(first).getByText('Breakdown')
+    const secondTrigger = within(second).getByText('Breakdown')
+    expect(secondTrigger.tagName).toBe('SUMMARY')
+    expect(secondTrigger).toHaveTextContent('Breakdown for installment 2')
+    expect(secondTrigger).toHaveClass('min-h-11')
+    const secondDetails = secondTrigger.closest('details')!
+    const breakdown = secondDetails.querySelector(':scope > div') as HTMLElement
+
+    await user.click(secondTrigger)
+    expect(secondDetails).toHaveAttribute('open')
+    expect(secondTrigger).toHaveFocus()
+    expect(within(first).getByText('Scheduled terms')).not.toBeVisible()
+    expect(breakdown).toBeVisible()
+
+    const item = detail.finalRepaymentSchedule.items[1]!
+    const { servicing } = item
+    const amounts = [
+      ['Principal due', item.principalDue],
+      ['Interest due', item.interestDue],
+      ['Fee due', item.feeDue],
+      ['Total due', item.totalDue],
+      ['Principal paid', servicing.principalPaid],
+      ['Interest paid', servicing.interestPaid],
+      ['Fee paid', servicing.feePaid],
+      ['Total paid', servicing.totalPaid],
+      ['Principal outstanding', servicing.principalOutstanding],
+      ['Interest outstanding', servicing.interestOutstanding],
+      ['Fee outstanding', servicing.feeOutstanding],
+      ['Total outstanding', servicing.totalOutstanding],
+    ] as const
+    for (const [label, value] of amounts) expectVisibleFact(breakdown, label, moneyText(value))
+    expectVisibleFact(breakdown, 'Status updated', formatDateOnly(servicing.statusEvaluationDate))
+    expectVisibleFact(breakdown, 'Last effective payment date', formatDateOnly(servicing.lastPaymentValueDate!))
+    expectVisibleFact(breakdown, 'Last payment recorded', formatTimestamp(servicing.lastPaymentRecordedAt!))
+
+    await user.tab({ shift: true })
+    expect(firstTrigger).toHaveFocus()
+    await user.click(firstTrigger)
+    expect(firstTrigger.closest('details')).toHaveAttribute('open')
+    expectVisibleFact(first, 'Last effective payment date', 'No payment recorded')
+    expectVisibleFact(first, 'Last payment recorded', 'No payment recorded')
+    expect(breakdown).toBeVisible()
+
+    await user.click(secondTrigger)
+    expect(secondDetails).not.toHaveAttribute('open')
+    expect(breakdown).not.toBeVisible()
+    expect(within(first).getByText('Scheduled terms')).toBeVisible()
+    const totals = second.querySelector(':scope > dl') as HTMLElement
+    expectVisibleFact(totals, 'Total due', moneyText(item.totalDue))
+    expectVisibleFact(totals, 'Total paid', moneyText(servicing.totalPaid))
+    expectVisibleFact(totals, 'Total outstanding', moneyText(servicing.totalOutstanding))
+    expect(within(second).getByText(`Due ${formatDateOnly(item.dueDate)}`)).toBeVisible()
+    expect(within(second).getByText('Status unavailable')).toBeVisible()
+  })
+
+  it('keeps the schedule context when there are no returned installments', async () => {
+    renderRoute(`/loans/${applicationId}`, fixture({
+      detail: { ...detail, finalRepaymentSchedule: { ...detail.finalRepaymentSchedule, items: [] } },
+    }))
+    const schedule = await screen.findByRole('region', { name: 'Repayment schedule' })
+    expect(within(schedule).getByText('Current schedule · Version 1')).toBeVisible()
+    expect(within(schedule).getByText('No schedule items available')).toBeVisible()
+    expect(within(schedule).queryByText('Breakdown')).not.toBeInTheDocument()
   })
 })
 
@@ -348,6 +460,10 @@ describe('FE-CP10 repayment history', () => {
     expect(within(firstHistoryCard).getByText(moneyText(7_777_777))).toBeVisible()
     expect(within(firstHistoryCard).queryByText(moneyText(servicingAmounts.totalOutstanding))).not.toBeInTheDocument()
     expect(screen.queryByText(/external payment|payment reference/i)).not.toBeInTheDocument()
+    for (const id of [transactionOne, transactionTwo, scheduleItemOne]) expect(screen.queryByText(id)).not.toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: 'Overview' }))
+    await waitFor(() => expect(router.state.location.search).toBe(''))
+    expect(await screen.findByRole('heading', { name: 'Repayment schedule' })).toBeVisible()
   })
 
   it('moves Previous/Next through URL pages and preserves zero-based requests', async () => {
