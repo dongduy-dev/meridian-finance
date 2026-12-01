@@ -768,6 +768,8 @@ The Collateral feature validates non-empty returned type strings. Known types re
 | Loan Detail | Understand account status, outstanding balance, destination mask, and final schedule | Owned LoanAccount read by application ID | `DetailLayout`, status, `RepaymentSummary`, masked destination, responsive schedule of `InstallmentRow` | `ACTIVE`, `OVERDUE`, `SETTLED`, `CLOSED`; concealed unavailable state; no Customer repayment or settlement action |
 | Repayment History | Review immutable recorded payment outcomes | Owned paged repayment history | Local navigation within Loan Detail, ruled history records, pagination, allocation detail disclosure | Empty history, loading next page, page error, and successful history; pagination remains in URL search state |
 
+Each installment summary shows its installment number, due date, status, scheduled total due, total paid, and total outstanding. Each installment expands independently to show principal, interest, fee, and total amounts for the scheduled, paid, and outstanding groups, along with the status evaluation date, last effective payment date, and last recorded payment timestamp.
+
 Customer Web does not expose repayment entry, Administrative Full-Balance Settlement, account closure, readiness confirmation, disbursement destination reveal, or manual disbursement. Those are Staff operations.
 
 ---
