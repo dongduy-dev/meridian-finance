@@ -164,7 +164,10 @@ describe('Customer LoanAccount API boundary', () => {
   })
 
   it('parses LoanAccount detail, final schedule, installment servicing, nullable payment fields, and the masked destination', async () => {
-    const { api, request } = apiWith(loanAccount)
+    const { api, request } = apiWith({
+      ...loanAccount,
+      disbursementDestination: { ...loanAccount.disbursementDestination, accountNumber: '1234567890' },
+    })
 
     const result = await api.getLoanAccount(applicationId)
 
@@ -181,11 +184,8 @@ describe('Customer LoanAccount API boundary', () => {
         lastPaymentRecordedAt: null,
       },
       disbursementDestination: { maskedAccountNumber: '********' },
-      finalRepaymentSchedule: {
-        scheduleType: 'FINAL',
-        items: [{ servicing: { status: 'FUTURE_INSTALLMENT_STATE' } }],
-      },
     })
+    expect(result.finalRepaymentSchedule).toEqual(loanAccount.finalRepaymentSchedule)
     expect(result.disbursementDestination).not.toHaveProperty('accountNumber')
   })
 
