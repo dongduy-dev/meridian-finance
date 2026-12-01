@@ -28,6 +28,8 @@ import {
 } from '../model/presentation'
 
 const PAGE_SIZE = 20
+const filterLabelClassName = 'grid min-w-0 gap-2 text-sm font-semibold'
+const filterSelectClassName = 'min-h-11 min-w-0 w-full rounded-md border border-input bg-background px-3 font-normal'
 
 export function ApplicationSearchPage() {
   const { manager, state } = useAuth()
@@ -124,11 +126,11 @@ export function ApplicationSearchPage() {
               : 'Select Search or press Enter to apply this number. Results still use the applied filters.'}
           </p> : null}
         </form>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-          <label className="grid gap-2 text-sm font-semibold">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4">
+          <label className={filterLabelClassName}>
             Product
             <select
-              className="min-h-11 rounded-md border border-input bg-background px-3 font-normal"
+              className={filterSelectClassName}
               value={productCode ?? ''}
               onChange={(event) => updateFilter('productCode', event.target.value)}
             >
@@ -136,10 +138,10 @@ export function ApplicationSearchPage() {
               {productOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </label>
-          <label className="grid gap-2 text-sm font-semibold">
+          <label className={filterLabelClassName}>
             Application status
             <select
-              className="min-h-11 rounded-md border border-input bg-background px-3 font-normal"
+              className={filterSelectClassName}
               value={status ?? ''}
               onChange={(event) => updateFilter('status', event.target.value)}
             >
@@ -149,23 +151,23 @@ export function ApplicationSearchPage() {
               ))}
             </select>
           </label>
-          <label className="grid gap-2 text-sm font-semibold">
+          <label className={filterLabelClassName}>
             Origination channel
-            <select className="min-h-11 rounded-md border border-input bg-background px-3 font-normal"
+            <select className={filterSelectClassName}
               value={originationChannel} onChange={(event) => updateFilter('originationChannel', event.target.value)}>
               <option value="">All channels</option>
               {originationChannelOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </label>
-          <label className="grid gap-2 text-sm font-semibold">
+          <label className={filterLabelClassName}>
             Submitted from
-            <Input type="date" min={submissionDateMin} max={submissionDateMax} value={submittedFrom}
+            <Input className="min-w-0" type="date" min={submissionDateMin} max={submissionDateMax} value={submittedFrom}
               aria-invalid={!validDateRange} aria-describedby={!validDateRange ? 'application-filter-error' : undefined}
               onChange={(event) => updateFilter('submittedFrom', event.target.value)} />
           </label>
-          <label className="grid gap-2 text-sm font-semibold">
+          <label className={filterLabelClassName}>
             Submitted to
-            <Input type="date" min={submissionDateMin} max={submissionDateMax} value={submittedTo}
+            <Input className="min-w-0" type="date" min={submissionDateMin} max={submissionDateMax} value={submittedTo}
               aria-invalid={!validDateRange} aria-describedby={!validDateRange ? 'application-filter-error' : undefined}
               onChange={(event) => updateFilter('submittedTo', event.target.value)} />
           </label>
