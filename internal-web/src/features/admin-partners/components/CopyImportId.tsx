@@ -12,11 +12,13 @@ export function CopyImportId({ id }: { id: string }) {
       setResult({ id, copied: false })
     }
   }
-  const feedback = result?.id === id ? result.copied ? 'Import ID copied.' : 'Could not copy import ID. Try again.' : ''
+  const currentResult = result?.id === id ? result : undefined
   return <span className="inline-flex flex-wrap items-center gap-2">
     <Button type="button" variant="outline" size="sm" onClick={() => void copy()} aria-label="Copy import ID">
-      {result?.id === id && result.copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />} Copy import ID
+      {currentResult?.copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />} Copy import ID
     </Button>
-    <span role="status" className="text-xs">{feedback}</span>
+    <span role="status" className={currentResult?.copied === false ? 'text-xs text-danger' : 'sr-only'}>
+      {currentResult ? currentResult.copied ? 'Import ID copied.' : 'Could not copy import ID. Try again.' : ''}
+    </span>
   </span>
 }

@@ -27,7 +27,6 @@ const timestampFormatter = new Intl.DateTimeFormat(INTERNAL_LOCALE, {
   minute: '2-digit',
   hourCycle: 'h23',
   timeZone: INTERNAL_TIME_ZONE,
-  timeZoneName: 'short',
 })
 
 function hasValidTimestampFields(value: string): boolean {

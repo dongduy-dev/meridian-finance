@@ -23,11 +23,9 @@ describe('internal presentation formatting', () => {
     expect(formatDateOnly(value)).toBe('Date unavailable')
   })
 
-  it('formats an explicit UTC timestamp in the Asia/Ho_Chi_Minh policy', () => {
-    const formatted = formatTimestamp('2026-01-01T00:00:00Z')
-    expect(formatted).toContain('01 Jan 2026')
-    expect(formatted).toContain('07:00')
-    expect(formatted).toMatch(/GMT\+7|ICT/)
+  it('formats an explicit UTC timestamp as 24-hour Vietnam time without a zone suffix', () => {
+    expect(formatTimestamp('2026-11-24T09:04:00Z')).toBe('24 Nov 2026, 16:04')
+    expect(formatTimestamp('2026-11-24T17:00:00Z')).toBe('25 Nov 2026, 00:00')
   })
 
   it('interprets an offset-free Meridian LocalDateTime as UTC', () => {
