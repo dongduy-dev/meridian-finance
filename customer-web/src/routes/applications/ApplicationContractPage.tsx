@@ -159,7 +159,7 @@ export function ApplicationContractPage() {
       <Dialog open={prerequisitesValidated && contract?.availableCustomerAction === 'ACKNOWLEDGE' && dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent onCloseAutoFocus={(event) => {
           event.preventDefault()
-          if (acknowledgmentTrigger.current?.isConnected) acknowledgmentTrigger.current.focus()
+          if (acknowledgmentTrigger.current?.isConnected) acknowledgmentTrigger.current.focus({ preventScroll: true })
           else document.querySelector<HTMLElement>('#page-heading')?.focus()
         }}>
           <DialogHeader><DialogTitle>Confirm review of contract version {contract?.contractVersion}?</DialogTitle><DialogDescription>This confirmation applies only to the version shown. Continue after reviewing its terms and the bank account shown for payment of your loan funds.</DialogDescription></DialogHeader>

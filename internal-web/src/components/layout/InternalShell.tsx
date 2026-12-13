@@ -1,5 +1,5 @@
 import { LogOut, Menu, ShieldCheck } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, matchPath, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { navigationContextPath } from '@/app/router/navigation-context'
 import { ADMIN_HOME_ROUTE, permittedAdminRoutes } from '@/app/router/admin-route-metadata'
@@ -76,6 +76,7 @@ function InternalAreaNavigation({ actor, onNavigate }: { actor: StaffActor; onNa
 export function InternalShell({ area }: { area: InternalArea }) {
   const { manager, state } = useAuth()
   const [open, setOpen] = useState(false)
+  const menuTrigger = useRef<HTMLButtonElement>(null)
   const location = useLocation()
   if (state.status !== 'authenticated') return null
 
@@ -116,8 +117,12 @@ export function InternalShell({ area }: { area: InternalArea }) {
         <header className="flex h-16 min-w-0 items-center justify-between gap-4 border-b bg-card px-4 lg:px-8">
           <div className="flex items-center gap-3 lg:hidden">
             {featureRoutes.length > 0 ? <Sheet open={open} onOpenChange={setOpen}>
-              <SheetTrigger asChild><Button size="icon" variant="ghost" aria-label="Open navigation"><Menu /></Button></SheetTrigger>
-              <SheetContent key={location.pathname}>
+              <SheetTrigger asChild ref={menuTrigger}><Button size="icon" variant="ghost" aria-label="Open navigation"><Menu /></Button></SheetTrigger>
+              <SheetContent key={location.pathname} onCloseAutoFocus={(event) => {
+                if (!menuTrigger.current?.isConnected) return
+                event.preventDefault()
+                menuTrigger.current.focus({ preventScroll: true })
+              }}>
                 <SheetHeader><SheetTitle>{presentation.mobileTitle}</SheetTitle><SheetDescription>Meridian internal workspace</SheetDescription></SheetHeader>
                 {navigation(() => setOpen(false))}
                 <div className="mt-auto">{identity}</div>

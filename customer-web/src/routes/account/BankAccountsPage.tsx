@@ -179,7 +179,7 @@ export function BankAccountsPage() {
   const restoreConfirmationFocus = (event: Event) => {
     event.preventDefault()
     if (confirmationTrigger.current?.isConnected) {
-      confirmationTrigger.current.focus()
+      confirmationTrigger.current.focus({ preventScroll: true })
     } else {
       document.querySelector<HTMLElement>('#saved-accounts-heading')?.focus()
     }

@@ -84,6 +84,7 @@ export function CustomerAppLayout() {
   const [isLoggingOut, setIsLoggingOut] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
+  const menuTrigger = useRef<HTMLButtonElement>(null)
 
   useLayoutEffect(() => {
     const header = headerRef.current
@@ -126,12 +127,16 @@ export function CustomerAppLayout() {
           <div className="flex items-center gap-2" aria-label="Account area">
             <div className="xl:hidden">
               <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-                <SheetTrigger asChild>
+                <SheetTrigger asChild ref={menuTrigger}>
                   <Button variant="ghost" size="icon" className="text-primary-foreground" aria-label="Open menu" title="Open menu">
                     <Menu aria-hidden="true" />
                   </Button>
                 </SheetTrigger>
-                <SheetContent className="on-navy">
+                <SheetContent className="on-navy" onCloseAutoFocus={(event) => {
+                  if (!menuTrigger.current?.isConnected) return
+                  event.preventDefault()
+                  menuTrigger.current.focus({ preventScroll: true })
+                }}>
                   <SheetHeader>
                     <SheetTitle className="text-primary-foreground">Menu</SheetTitle>
                     <SheetDescription className="text-primary-foreground">Choose where you want to go.</SheetDescription>

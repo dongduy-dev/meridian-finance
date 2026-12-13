@@ -158,7 +158,7 @@ export function PartnerEligibilityReviewPage() {
       ? 'eligibility-approval-trigger'
       : 'eligibility-rejection-trigger'
     setConfirmation(undefined)
-    setTimeout(() => document.getElementById(triggerId)?.focus(), 0)
+    setTimeout(() => document.getElementById(triggerId)?.focus({ preventScroll: true }), 0)
   }
 
   return <section className="mx-auto max-w-7xl space-y-6">

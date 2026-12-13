@@ -1103,9 +1103,12 @@ describe('FE-CP6 focused Salary Advance application', () => {
     const backLink = screen.getByRole('link', { name: 'Back to product' })
     await user.click(backLink)
     expect(await screen.findByRole('dialog', { name: 'Leave this application?' })).toBeVisible()
+    const restoreFocus = vi.spyOn(backLink, 'focus')
     await user.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     await waitFor(() => expect(backLink).toHaveFocus())
+    expect(restoreFocus).toHaveBeenCalledWith({ preventScroll: true })
+    restoreFocus.mockRestore()
   })
 
   it('keeps focus on the first invalid field when amount and term are both missing', async () => {

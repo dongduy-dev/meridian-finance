@@ -487,8 +487,11 @@ describe('Customer bank-account experience', () => {
     await user.click(makePrimaryTrigger)
     let primaryDialog = await screen.findByRole('dialog', { name: 'Make this the primary account?' })
     expect(within(primaryDialog).getByText(/\*\*\*\*2222/)).toBeVisible()
+    const restoreFocus = vi.spyOn(makePrimaryTrigger, 'focus')
     await user.click(within(primaryDialog).getByRole('button', { name: 'Cancel' }))
     expect(makePrimaryTrigger).toHaveFocus()
+    expect(restoreFocus).toHaveBeenCalledWith({ preventScroll: true })
+    restoreFocus.mockRestore()
 
     await user.click(makePrimaryTrigger)
     primaryDialog = await screen.findByRole('dialog', { name: 'Make this the primary account?' })

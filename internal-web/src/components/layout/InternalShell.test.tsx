@@ -1,4 +1,5 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { InternalShell } from './InternalShell'
@@ -51,6 +52,20 @@ describe('Internal Web navigation context', () => {
     const navigation = within(screen.getByRole('navigation', { name: 'Staff navigation' }))
     expect(navigation.getByRole('link', { name: 'Applications' })).toHaveAttribute('aria-current', 'page')
     expect(navigation.queryByRole('link', { name: 'Document review' })).not.toBeInTheDocument()
+  })
+
+  it('returns focus to the mobile navigation trigger without scrolling', async () => {
+    renderShell('/staff/applications/case-1/repayments/new')
+    const user = userEvent.setup()
+    const trigger = screen.getByRole('button', { name: 'Open navigation' })
+    await user.click(trigger)
+    expect(screen.getByRole('dialog', { name: 'Staff navigation' })).toBeVisible()
+    expect(document.body).toHaveAttribute('data-scroll-locked')
+    const restoreFocus = vi.spyOn(trigger, 'focus')
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(trigger).toHaveFocus())
+    expect(restoreFocus).toHaveBeenCalledWith({ preventScroll: true })
+    expect(document.body).not.toHaveAttribute('data-scroll-locked')
   })
 
   it('selects Partners and the administrative area for a Partner detail link', () => {

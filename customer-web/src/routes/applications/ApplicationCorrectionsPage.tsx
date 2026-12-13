@@ -1,5 +1,5 @@
 import { AlertCircle, ArrowLeft, Ban, CheckCircle2, FileCheck2, Info } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 
@@ -55,6 +55,7 @@ export function ApplicationCorrectionsPage() {
   const cancellationOperation = useOperationIdentity()
   const [resubmissionError, setResubmissionError] = useState<unknown>()
   const [cancellationError, setCancellationError] = useState<unknown>()
+  const cancellationTrigger = useRef<HTMLButtonElement>(null)
 
   const indexedApplication = indexQuery.data?.find(
     (application) => application.loanApplicationId === loanApplicationId,
@@ -223,8 +224,12 @@ export function ApplicationCorrectionsPage() {
           <section aria-labelledby="cancel-application-heading" className="space-y-6 border-t border-border pt-6">
             <div className="space-y-2"><h2 id="cancel-application-heading" className="type-section">Cancel this application</h2><p className="text-sm leading-5 text-muted-foreground">You can cancel this application while it is waiting for your updates.</p></div>
             <Dialog>
-              <DialogTrigger asChild><Button variant="destructive"><Ban aria-hidden="true" />Cancel application</Button></DialogTrigger>
-              <DialogContent>
+              <DialogTrigger asChild ref={cancellationTrigger}><Button variant="destructive"><Ban aria-hidden="true" />Cancel application</Button></DialogTrigger>
+              <DialogContent onCloseAutoFocus={(event) => {
+                if (!cancellationTrigger.current?.isConnected) return
+                event.preventDefault()
+                cancellationTrigger.current.focus({ preventScroll: true })
+              }}>
                 <DialogHeader><DialogTitle>Cancel this application?</DialogTitle><DialogDescription>This application will be cancelled and you will not be able to submit these updates.</DialogDescription></DialogHeader>
                 {cancellationError ? <MutationFailure title="Cancellation was not confirmed" error={cancellationError} fallback="We could not confirm the result. Check your application status before trying to cancel again." /> : null}
                 <DialogFooter>

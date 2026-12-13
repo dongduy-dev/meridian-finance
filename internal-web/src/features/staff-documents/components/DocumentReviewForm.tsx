@@ -61,7 +61,7 @@ export function DocumentReviewForm({ manager, loanApplicationId, item, canWaive,
 
   const closeConfirmation = () => {
     setConfirming(false)
-    queueMicrotask(() => document.getElementById('review-final-details')?.focus())
+    queueMicrotask(() => document.getElementById('review-final-details')?.focus({ preventScroll: true }))
   }
 
   const submit = async () => {

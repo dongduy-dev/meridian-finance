@@ -294,6 +294,9 @@ describe('FE-CP10 LoanAccount index', () => {
     const accountHeadings = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)
     expect(accountHeadings).toEqual(['LA-ACTIVE', 'LA-OVERDUE', 'LA-SETTLED', 'LA-CLOSED', 'LA-FUTURE'])
     const cards = screen.getAllByRole('article')
+    const [financialFacts, businessReferences] = cards[0]!.querySelectorAll('dl')
+    expect(financialFacts).toHaveClass('grid', 'gap-4', 'md:grid-cols-3')
+    expect(businessReferences).toHaveClass('grid', 'gap-4', 'md:grid-cols-3')
     for (const [index, account] of accountSummaries.entries()) {
       const card = within(cards[index]!)
       expect(card.getAllByText(account.accountNumber)).toEqual([card.getByRole('heading', { name: account.accountNumber })])
