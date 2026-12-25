@@ -253,6 +253,19 @@ afterEach(() => {
 })
 
 describe('FE-CP5 Dashboard', () => {
+  it('restores the navigation menu trigger without scrolling', async () => {
+    renderRoute('/')
+    const user = userEvent.setup()
+    const trigger = await screen.findByRole('button', { name: 'Open menu' })
+    await user.click(trigger)
+    expect(screen.getByRole('dialog', { name: 'Menu' })).toBeVisible()
+    const restoreFocus = vi.spyOn(trigger, 'focus')
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(trigger).toHaveFocus())
+    expect(restoreFocus).toHaveBeenCalledWith({ preventScroll: true })
+    restoreFocus.mockRestore()
+  })
+
   it('composes backend readiness, required actions, lifecycle-active applications, servicing-active accounts, and public products', async () => {
     const fetchMock = vi.fn(successfulFetch)
     renderRoute('/', fetchMock)
@@ -299,7 +312,13 @@ describe('FE-CP5 Dashboard', () => {
     expect(within(activeApplications).queryByText('ACTION-DOCUMENTS')).not.toBeInTheDocument()
 
     const activeLoans = screen.getByRole('heading', { name: 'Your loans' }).closest('section') as HTMLElement
-    expect(within(activeLoans).getAllByText('LOAN-ACCOUNT-WITH-A-LONG-REFERENCE-000001')[0]).toBeVisible()
+    const loanHeading = within(activeLoans).getByRole('heading', { level: 3, name: loanAccounts[0]!.accountNumber })
+    const loanCard = loanHeading.closest('article')!
+    expect(within(loanCard).getAllByText(loanAccounts[0]!.accountNumber)).toEqual([loanHeading])
+    const [financialFacts, businessReferences] = loanCard.querySelectorAll('dl')
+    expect(financialFacts).toHaveClass('grid', 'gap-4', 'md:grid-cols-3')
+    expect(businessReferences).toHaveClass('grid', 'gap-4', 'md:grid-cols-3')
+    expect(Array.from(businessReferences!.querySelectorAll('dt'), (term) => term.textContent)).toEqual(['Application', 'Activated'])
     expect(within(activeLoans).getByText(moneyText(1_234_567))).toBeVisible()
     expect(within(activeLoans).getByText(moneyText(98_765_432_109))).toBeVisible()
     expect(within(activeLoans).queryByText('INACTIVE-SETTLED-ACCOUNT')).not.toBeInTheDocument()

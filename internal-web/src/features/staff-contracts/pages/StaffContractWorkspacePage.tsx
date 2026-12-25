@@ -383,7 +383,7 @@ export function StaffContractWorkspacePage() {
     setTimeout(() => document.getElementById(
       kind === 'PREPARATION' ? 'prepare-contract-trigger'
         : kind === 'READINESS' ? 'confirm-readiness-trigger' : 'assisted-acknowledgment-trigger',
-    )?.focus(), 0)
+    )?.focus({ preventScroll: true }), 0)
   }
 
   return <ApplicationWorkspaceShell

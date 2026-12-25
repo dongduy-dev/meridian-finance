@@ -644,7 +644,7 @@ export function AssistedOriginationWorkspacePage() {
   const closeConfirmation = () => {
     const triggerId = confirmationTriggerId
     setConfirmation(undefined)
-    setTimeout(() => document.getElementById(triggerId)?.focus(), 0)
+    setTimeout(() => document.getElementById(triggerId)?.focus({ preventScroll: true }), 0)
   }
 
   const confirmAction = () => {

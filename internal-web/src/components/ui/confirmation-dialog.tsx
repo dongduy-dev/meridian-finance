@@ -24,14 +24,14 @@ export function ConfirmationDialog({ children, onDismiss, className }: {
     }
   }}>
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/45" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 overflow-hidden overscroll-contain bg-black/45" />
       <DialogPrimitive.Content
         className={cn('fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg max-h-[calc(100dvh-2rem)] -translate-x-1/2 -translate-y-1/2 space-y-4 overflow-y-auto overscroll-contain break-words rounded-lg bg-card p-6 shadow-xl', className)}
         onInteractOutside={(event) => event.preventDefault()}
         onCloseAutoFocus={(event) => {
           event.preventDefault()
           // Command completion keeps the feature's existing result-focus policy.
-          if (dismissed.current && invoker?.isConnected) invoker.focus()
+          if (dismissed.current && invoker?.isConnected) invoker.focus({ preventScroll: true })
         }}
       >
         {children}

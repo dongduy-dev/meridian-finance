@@ -11,10 +11,10 @@ export const SheetClose = DialogPrimitive.Close
 export function SheetContent({ className, children, ...props }: ComponentProps<typeof DialogPrimitive.Content>) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-primary/45 backdrop-blur-[1px] data-[state=closed]:opacity-0 data-[state=open]:opacity-100" />
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 overflow-hidden overscroll-contain bg-primary/45 backdrop-blur-[1px] data-[state=closed]:opacity-0 data-[state=open]:opacity-100" />
       <DialogPrimitive.Content
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-[min(22rem,calc(100%-2rem))] flex-col border-r border-border bg-primary text-primary-foreground shadow-2xl outline-none data-[state=closed]:-translate-x-full data-[state=open]:translate-x-0',
+          'fixed inset-y-0 left-0 z-50 flex w-[min(22rem,calc(100%-2rem))] flex-col overflow-y-auto overscroll-contain border-r border-border bg-primary text-primary-foreground shadow-2xl outline-none data-[state=closed]:-translate-x-full data-[state=open]:translate-x-0',
           className,
         )}
         {...props}

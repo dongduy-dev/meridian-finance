@@ -34,11 +34,8 @@ export function PartnerImportBatchDetails({ companyId, batchId, available, autho
     }
   }}>
     <Dialog.Portal>
-      {/* As in Internal User management, clip the body without changing the sticky sidebar's scroll ancestor or adding a gutter margin. */}
-      <style>{'body[data-scroll-locked]:has([data-partner-import-details]) { overflow: clip !important; margin-right: 0 !important; }'}</style>
       <Dialog.Overlay className="fixed inset-0 z-50 overflow-hidden overscroll-contain bg-black/45" />
       <Dialog.Content
-        data-partner-import-details
         className="fixed left-1/2 top-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-5xl -translate-x-1/2 -translate-y-1/2 space-y-4 overflow-y-auto overscroll-contain break-words rounded-lg bg-card p-6 shadow-xl"
         onCloseAutoFocus={(event) => {
           event.preventDefault()

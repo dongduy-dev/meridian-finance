@@ -45,8 +45,8 @@ export function InternalUserManagementDialog({ user, roles, manager, refreshing,
     if (confirmation) cancel.current?.focus()
     else if (restoreStatusFocus.current) {
       restoreStatusFocus.current = false
-      if (statusTrigger.current?.isConnected && !statusTrigger.current.disabled) statusTrigger.current.focus()
-      else title.current?.focus()
+      if (statusTrigger.current?.isConnected && !statusTrigger.current.disabled) statusTrigger.current.focus({ preventScroll: true })
+      else title.current?.focus({ preventScroll: true })
     } else if (feedback && !pending) result.current?.focus()
   }, [confirmation, feedback, pending])
 
@@ -122,12 +122,8 @@ export function InternalUserManagementDialog({ user, roles, manager, refreshing,
 
   return <Dialog.Root open modal onOpenChange={(open) => { if (!open) dismiss() }}>
     <Dialog.Portal>
-      {/* Clipping preserves the sidebar's scroll ancestor and the root scrollbar.
-          Suppress Radix's extra gutter margin; keep its wheel/touch scroll lock. */}
-      <style>{'body[data-scroll-locked]:has([data-internal-user-management-dialog]) { overflow: clip !important; margin-right: 0 !important; }'}</style>
-      <Dialog.Overlay data-staff-management-backdrop className="fixed inset-0 z-50 bg-primary/45" />
+      <Dialog.Overlay data-staff-management-backdrop className="fixed inset-0 z-50 overflow-hidden overscroll-contain bg-primary/45" />
       <Dialog.Content
-        data-internal-user-management-dialog
         className="fixed inset-0 z-50 flex min-h-0 flex-col bg-card shadow-xl outline-none md:inset-auto md:left-1/2 md:top-1/2 md:max-h-[calc(100dvh-3rem)] md:w-[calc(100%-3rem)] md:max-w-3xl md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-lg"
         onOpenAutoFocus={(event) => { event.preventDefault(); title.current?.focus({ preventScroll: true }) }}
         onCloseAutoFocus={(event) => { event.preventDefault(); returnFocus() }}

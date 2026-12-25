@@ -135,6 +135,27 @@ describe('Staff repayment entry', () => {
     expect(await screen.findByText('Enter a positive whole-VND amount.')).toBeVisible()
   })
 
+  it('restores the repayment trigger without scrolling on Cancel or Escape', async () => {
+    vi.mocked(api.apiRequest).mockImplementation(async (path) => standardRead(path))
+    renderPage()
+    const user = userEvent.setup()
+    await enterEvidence(user)
+    const trigger = screen.getByRole('button', { name: 'Review repayment' })
+
+    for (const dismissal of ['Cancel', 'Escape']) {
+      await user.click(trigger)
+      expect(screen.getByRole('dialog', { name: 'Confirm repayment record' })).toBeVisible()
+      const restoreFocus = vi.spyOn(trigger, 'focus')
+      if (dismissal === 'Cancel') await user.click(screen.getByRole('button', { name: 'Cancel' }))
+      else await user.keyboard('{Escape}')
+      await waitFor(() => expect(trigger).toHaveFocus())
+      expect(restoreFocus.mock.calls.length).toBeGreaterThan(0)
+      for (const options of restoreFocus.mock.calls) expect(options).toEqual([{ preventScroll: true }])
+      restoreFocus.mockRestore()
+    }
+    expect(repaymentPostCalls()).toHaveLength(0)
+  })
+
   it.each([
     ['network', new NetworkError()],
     ['HTTP 502', new ApiError(502, 'UPSTREAM_FAILURE', 'unavailable', '/repayments', 'now', 'corr-502')],

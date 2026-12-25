@@ -169,7 +169,7 @@ export function ApplicationOfferPage() {
       <Dialog open={!actionsBlocked && supportedActions.includes('DECLINE') && declineOpen} onOpenChange={setDeclineOpen}>
         <DialogContent onCloseAutoFocus={(event) => {
           event.preventDefault()
-          if (declineTrigger.current?.isConnected) declineTrigger.current.focus()
+          if (declineTrigger.current?.isConnected) declineTrigger.current.focus({ preventScroll: true })
           else document.querySelector<HTMLElement>('#page-heading')?.focus()
         }}>
           <DialogHeader><DialogTitle>Decline this offer?</DialogTitle><DialogDescription>Declining this offer ends this application. You will not be able to accept this offer afterward.</DialogDescription></DialogHeader>

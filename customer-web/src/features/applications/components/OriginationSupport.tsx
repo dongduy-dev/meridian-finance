@@ -78,7 +78,7 @@ export function OriginationExitWarning({ blocker, productName }: { blocker: Bloc
         onCloseAutoFocus={(event) => {
           if (returnFocusTarget.current?.isConnected) {
             event.preventDefault()
-            returnFocusTarget.current.focus()
+            returnFocusTarget.current.focus({ preventScroll: true })
           }
         }}
       >

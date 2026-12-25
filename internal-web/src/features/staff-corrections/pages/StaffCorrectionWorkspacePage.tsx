@@ -122,7 +122,7 @@ export function StaffCorrectionWorkspacePage() {
 
   const closeResubmissionConfirmation = () => {
     setConfirmingResubmission(false)
-    queueMicrotask(() => document.getElementById('review-resubmission')?.focus())
+    queueMicrotask(() => document.getElementById('review-resubmission')?.focus({ preventScroll: true }))
   }
 
   const reconcile = async (documentRelevant = false) => {

@@ -89,6 +89,12 @@ body {
   background: var(--background);
 }
 
+/* Keep the viewport as the sticky layout's scroll ancestor during a Radix modal lock. */
+html body[data-scroll-locked] {
+  overflow: clip !important;
+  margin-right: 0 !important;
+}
+
 button,
 a,
 input,
